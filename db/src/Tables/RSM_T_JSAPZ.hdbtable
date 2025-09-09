@@ -1,0 +1,14 @@
+COLUMN TABLE "RSM_T_JSAPZ"(
+    "JPZID" INTEGER  GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1) COMMENT 'Primary ID',
+    "ISDEL" NVARCHAR(1) COMMENT 'Is delete', 
+    "CRTBY" NVARCHAR(50) COMMENT 'Create by',
+    "CRTDT" DATE  COMMENT 'Created by date',
+    "CRTTM" TIME  COMMENT 'Created by time', 
+    "CHNBY" NVARCHAR(50) COMMENT 'Changed by', 
+    "CHNDT" DATE  COMMENT 'Changed by date', 
+    "CHNTM" TIME  COMMENT 'Changed by time', 
+    "JSAID" INTEGER  COMMENT 'Forgine key', 
+    "JSPID" INTEGER  COMMENT 'Forgine key', 
+    "POHZD" NVARCHAR(100) COMMENT 'Potential Hazards',
+    PRIMARY KEY ("JPZID")
+)

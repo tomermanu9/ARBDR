@@ -1,0 +1,129 @@
+PROCEDURE prCreateUpdateJSADetails( 
+    IN  JSAID	 INTEGER,		    -- Unique id
+     IDATE	 Date,		        -- Date
+     TPACT	 NVARCHAR(100),	    -- Top Activity/Title
+     JSANM	 NVARCHAR(100),	    -- Sub Title
+     LOCAT	 NVARCHAR(100),          -- Location
+     RKREG	 NVARCHAR(100),     -- Risk Register #
+     CMJSA	 NVARCHAR(2),       -- Combine JSA?
+     ISAVE	 INTEGER,  	        -- Draft or Submit Flag (Draft - 1 , Submit - 0)
+     RJNOT	 NVARCHAR(100),     -- Rejected Notes
+     DRFTT	 NVARCHAR(100),     -- Draft Title
+     SUBDT   DATE,              -- Browser Date
+     SUBTM   TIME,              -- Browser Time
+     OPRID   INTEGER,           -- Operation Risk Id
+     TCNT   INTEGER,           -- Operation Risk Id
+     TMFLG  NVARCHAR(50),       -- TEAM FLAG
+ OUT OJSAID  INTEGER,            -- Out Parameter
+ OUT ODRFNO  NVARCHAR(20)       -- Draft Number
+)
+   LANGUAGE SQLSCRIPT
+   SQL SECURITY INVOKER
+   --DEFAULT SCHEMA <default_schema_name>
+   --READS SQL DATA 
+   AS
+BEGIN
+    DECLARE COLUMN_ID INTEGER;
+    DECLARE QU NVARCHAR(150);
+    DECLARE SEQ NVARCHAR(100);
+    DECLARE OJSANO NVARCHAR(100);
+    Declare OSEQUN INTEGER;
+    Declare LOCNM NVARCHAR(250);
+    DECLARE OISCOM INTEGER;
+    DECLARE OSDBCK INTEGER;
+
+    --------------------------  Formatted number generation -  JSA-0001-AD14  --------------------------  
+    IF ((:JSAID = 0 AND :ISAVE = 0)  OR (:JSAID != 0 AND :ISAVE = 0 AND :TCNT = 1)) AND (:RKREG = '' AND :TPACT = '')  THEN
+        
+        Declare GeneratedNum INTEGER;
+        Declare SequenceNo INTEGER;
+       
+        -- select sequence for formatted number
+            SELECT "SEQ_RSM_JSANO".nextval into GeneratedNum FROM DUMMY;  
+
+            OJSANO :=  'JSA' || '-' || LPAD(GeneratedNum, 4, '0') || '-' || :LOCAT;
+            
+          -- Sequence Number for sorting    
+            SELECT "SEQ_RSM_SEQNO".nextval into SequenceNo FROM DUMMY;  
+             
+             OSEQUN = SequenceNo;
+    END IF;
+    
+        --------------------------  Formatted number generation -  ADRR-0001-J-0001-AD14-01   --------------------------  
+    
+    IF ((:JSAID = 0 AND :ISAVE = 0)  OR (:JSAID != 0 AND :ISAVE = 0  AND :TCNT = 1)) AND (:RKREG != '' AND :TPACT != '') THEN
+        
+        Declare GeneratedNumber INTEGER;
+        Declare SequenceNo INTEGER;
+        -- select sequence for formatted number
+            SELECT "SEQ_RSM_JSALRNO".nextval into GeneratedNumber FROM DUMMY;
+
+            -- OJSANO :=  :RKREG || '-J'  || SUBSTRING(:TPACT,2,5) || '-' || :LOCAT || '-' || LPAD(GeneratedNumber, 4, '0');
+            OJSANO :=  :RKREG || '-J'  || SUBSTRING(:TPACT, 2, INSTR(:TPACT, '') - 1) || '-' || :LOCAT || '-' || LPAD(GeneratedNumber, 4, '0');
+            
+            -- Sequence Number for sorting    
+            SELECT "SEQ_RSM_SEQNO".nextval into SequenceNo FROM DUMMY;  
+             
+             OSEQUN = SequenceNo;
+
+    END IF;
+    
+    --------------------------------  Draft id generation  --------------------------------
+    
+    IF :JSAID = 0 THEN 
+    
+       DECLARE DraftNum NVARCHAR(10);
+       
+        IF :ISAVE = 1 THEN
+            
+         -- SELECT sequence of draft number
+            SELECT "SEQ_RSM_DRFNO".nextval into DraftNum FROM DUMMY;   
+            
+            ODRFNO :=  'DR' || '-' || LPAD(DraftNum, 4, '0');
+            
+        END IF;
+    
+    -------------------------------------------------------------------------------------------------------
+   
+  -- Insert data into JSA Details Table 
+   INSERT INTO RSM_T_JSADT (IDATE,TPACT,JSANM,LOCAT,RKREG,CMJSA,JSANO,ISAVE,STATS,RJNOT,DRFTT,DRFNO,SEQUN,SUBDT,SUBTM,SDBCK,OPRID,ISDEL,CRTBY,CRTDT,CRTTM)
+            VALUES (:IDATE,:TPACT,:JSANM,:LOCAT,:RKREG,:CMJSA,:OJSANO,:ISAVE,142,:RJNOT,:DRFTT,:ODRFNO,:OSEQUN,:SUBDT,:SUBTM,1,:OPRID,'0',SESSION_CONTEXT('APPLICATIONUSER'),CURRENT_DATE,CURRENT_TIME);
+   
+     /*  Sequence Number  */ 
+        SELECT '"_SYS_SEQUENCE_'|| COLUMN_ID||'_#0_#"' INTO SEQ FROM TABLE_COLUMNS WHERE TABLE_NAME='RSM_T_JSADT' AND COLUMN_NAME='JSAID';
+        QU :='SELECT '||SEQ||'.CURRVAL from DUMMY';
+        EXECUTE IMMEDIATE QU INTO OJSAID;
+   ELSE 
+   
+         -- update draft No
+           SELECT DRFNO INTO ODRFNO DEFAULT '' FROM RSM_T_JSADT WHERE JSAID =:JSAID AND ISDEL = 0;
+            SELECT ISCOM,SDBCK INTO OISCOM,OSDBCK FROM RSM_T_JSADT WHERE JSAID =:JSAID AND ISDEL = 0;
+    -- Updating data   
+     UPDATE RSM_T_JSADT
+        SET IDATE =:IDATE,TPACT =:TPACT,JSANM =:JSANM,LOCAT =:LOCAT,RKREG =:RKREG,CMJSA =:CMJSA,ISAVE =:ISAVE,
+        SDBCK = (CASE WHEN CRTBY = SESSION_CONTEXT('APPLICATIONUSER')  THEN 1 ELSE OSDBCK END),OPRID=:OPRID,
+         RJNOT =:RJNOT,DRFTT =:DRFTT,SUBDT =:SUBDT,SUBTM =:SUBTM,CHNBY = SESSION_CONTEXT('APPLICATIONUSER'),CHNDT = CURRENT_DATE,CHNTM = CURRENT_TIME
+        WHERE JSAID =:JSAID AND ISDEL = '0';
+     
+        
+         IF (:JSAID != 0 AND :ISAVE = 0  AND :TCNT = 1) THEN
+            
+            UPDATE RSM_T_JSADT
+            SET JSANO = OJSANO,CHNBY = SESSION_CONTEXT('APPLICATIONUSER'),CHNDT = CURRENT_DATE,CHNTM = CURRENT_TIME
+            WHERE JSAID=:JSAID AND ISDEL = '0';
+            
+            UPDATE RSM_T_JSADT
+            SET SEQUN = OSEQUN,CHNBY = SESSION_CONTEXT('APPLICATIONUSER'),CHNDT = CURRENT_DATE,CHNTM = CURRENT_TIME
+            WHERE JSAID=:JSAID AND ISDEL = '0';
+
+     END IF;
+        
+     OJSAID =:JSAID;
+    
+    END IF;
+    
+    IF :CMJSA = '0' AND :JSAID = 0 THEN
+        UPDATE RSM_T_JSADT SET EXTFG = 1 WHERE JSAID=:JSAID AND ISDEL = '0';
+    END IF;
+
+END

@@ -1,0 +1,13 @@
+COLUMN TABLE "RSM_T_CMTBA" (
+    "CMAID" INTEGER  GENERATED ALWAYS AS IDENTITY (start with 1 increment by 1) COMMENT '(unique id)', 
+    "JSPID" INTEGER  COMMENT 'Unique id', 
+    "CMTBA" NVARCHAR(100) COMMENT 'Controls Measures to be Applied', 
+    "ISDEL" NVARCHAR(1) COMMENT 'Is Deleted Flag (1=True/0=False)',
+    "CRTBY" NVARCHAR(30) COMMENT 'Created By', 
+    "CRTDT" DATE  COMMENT 'Created Date', 
+    "CRTTM" TIME  COMMENT 'Created Time',
+    "CHNBY" NVARCHAR(30) COMMENT 'Changed By', 
+    "CHNDT" DATE  COMMENT 'Changed Date', 
+    "CHNTM" TIME  COMMENT 'Changed Time', 
+    PRIMARY KEY ("CMAID")
+)

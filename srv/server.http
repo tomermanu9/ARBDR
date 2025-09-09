@@ -1,0 +1,33 @@
+### Post service jsa details
+POST http://localhost:4004/odata/v4/JSAPortal/crjsarkw3vvuapn6
+Content-Type: application/json
+
+{
+    "D4OXYPALUYAIDNSO":"{\"JSADetails\": {\"JSAID\": 26,\"IDATE\": \"2025-08-07\",\"TPACT\": \"HARC Name\",\"SBTIT\": \"CF test\",\"LOCAT\": \"AD-57\",\"RKREG\": \"ADRR-00018-R-0002-AD-57-0157\",\"OPRID\": 425,\"CMJSA\": \"0\",\"ISAVE\": 0,\"RJNOT\":\"\",\"DRFTT\": \"\",\"SUBDT\": \"2025-08-07\",\"SUBTM\": \"16:45:45\"},\"JSATeam\": [{\"JTMID\": 0,\"AUTHMANDATE\": true,\"AUTBY\": 436,\"JSENM\": \"Megha KV\",\"JOBTL\": \"Leadership Team\",\"LMSFL\": \"L3\",\"JSEID\": \"SLS1173\",\"AUBYTX\": \"Reviewer\"},{\"JTMID\": 0,\"AUTHMANDATE\": true,\"AUTBY\": 437,\"JSENM\": \"Manu Tomer\",\"JOBTL\": \"Product Trainee\",\"LMSFL\": \"L3\",\"JSEID\": \"SLS1365\",\"AUBYTX\": \"Approver\"}],\"JSACombine\": [{\"JCMID\": 0,\"EMPNM\": \"Praveen V\",\"JROLE\": \"External User\",\"POSIT\": \"Product Analyst\",\"COMPY\": \"Sodales Solutions\",\"ESIGN\": \"Praveen V\",\"EMPID\": \"SLS1223\",\"EMAIL\": \"praveen.v@sodalessolutions.com\",\"AUTBY\": 437}],\"JSATaskStep\": [{\"JSPID\": 0,\"JSAPotentialHazard\": [{\"JPZID\": 0,\"PotentialVis\": false,\"POHZD\": \"ENA\"},{\"JPZID\": 0,\"POHZD\": \"MEENA\",\"PotentialVis\": true},{\"JPZID\": 0,\"POHZD\": \"DEEKA\",\"PotentialVis\": true}],\"JSAControlMeasurePreventions\": [{\"JPTID\": 0,\"PreventionVis\": false,\"PREMS\": \"RAM\"},{\"JPTID\": 0,\"PREMS\": \"PAM\",\"PreventionVis\": true},{\"JPTID\": 0,\"PREMS\": \"PO\",\"PreventionVis\": true}],\"JSAControlMeasureMitigations\": [{\"JMTID\": 0,\"MitigationVis\": false,\"MITMS\": \"RR\"}],\"DESTP\": \"step 2\",\"POHAZ\": \"\"}]}"
+}
+
+### Get JSA Details
+GET http://localhost:4004/odata/v4/JSAPortal/JSADetails
+
+### Get JSA Details by define view
+GET http://localhost:4004/odata/v4/JSAPortal/JSADetailsView
+
+### Post not working
+POST http://localhost:4004/odata/v4/JSAPortal/JSADetails
+Content-Type: application/json
+
+{
+      "CMJSA": "0",
+      "DRFTT": "",
+      "DULFG": null,
+      "IDATE": "2025-08-07",
+      "ISAVE": 0,
+      "JSANM": "CF test",
+      "JSANO": "ADRR-00018-R-0002-AD-57-0157-J-AD-57-0045",
+      "LOCAT": "AD-57",
+      "OPRID": 426,
+      "RJNOT": "",
+      "RKREG": "ADRR-00018-R-0002-AD-57-0157",
+      "STATS": 143,
+      "TPACT": "HARC Name"
+}

@@ -1,0 +1,16 @@
+PROCEDURE prUpdateRejectedNotes( 
+    IN JSAID INTEGER, -- unique Key
+    IN RJNOT NVARCHAR(100) -- Rejected notes
+)
+   LANGUAGE SQLSCRIPT
+   SQL SECURITY INVOKER
+   --DEFAULT SCHEMA <default_schema_name>
+   --READS SQL DATA 
+   AS
+BEGIN
+   /*************************************
+       Write your procedure logic
+   *************************************/
+
+   UPDATE RSM_T_JSADT SET SENOT=:RJNOT WHERE JSAID =:JSAID;
+END

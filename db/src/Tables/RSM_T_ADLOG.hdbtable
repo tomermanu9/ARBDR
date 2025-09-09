@@ -1,0 +1,13 @@
+COLUMN TABLE "RSM_T_ADLOG" (
+    "ADLID" INTEGER  GENERATED ALWAYS AS IDENTITY (start with 1 increment by 1) COMMENT '(unique id)', 
+    "ENTTY" NVARCHAR(100) COMMENT 'Entity Name', 
+    "FKYID" INTEGER  COMMENT 'Foreign key id', 
+    "SVNAM" NVARCHAR(100) COMMENT 'Service name', 
+    "VIEW" NVARCHAR(50) COMMENT 'View', 
+    "PAYLD" CLOB COMMENT 'Payload', 
+    "ISDEL" NVARCHAR(1) COMMENT 'Is deleted', 
+    "CRTBY" NVARCHAR(30) COMMENT 'Created by', 
+    "CRTDT" DATE  COMMENT 'Created date', 
+    "CRTTM" TIME  COMMENT 'Created time', 
+    PRIMARY KEY ("ADLID")
+)

@@ -1,0 +1,11 @@
+PROCEDURE prDeleteJSATeamDetailsForDuplicate(
+    IN JSAID INTEGER -- Unique id
+)
+    LANGUAGE SQLSCRIPT
+    SQL SECURITY INVOKER
+    --DEFAULT SCHEMA <default_schema_name>
+    --READS SQL DATA 
+    AS
+ BEGIN
+    UPDATE RSM_T_JSATM SET ISDEL = 1 WHERE JSAID =:JSAID;
+ END

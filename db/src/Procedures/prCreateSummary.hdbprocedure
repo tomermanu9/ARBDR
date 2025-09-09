@@ -1,0 +1,46 @@
+PROCEDURE prCreateSummary( 
+   IN  HARID INTEGER,                   --  Unique id OF RSK_T_HARCM Table 
+   IN   OPRID INTEGER,                   --  Operational Risk Registration ID(OPR_T_OPRDT)
+   IN   JSAID       INTEGER,             --  JSAID Unique Key  from RSK_T_JSA
+   IN   PKBSCID    INTEGER,             --  Basic ID Primary Key
+   IN   DOCID       INTEGER,             --  Attachment ID 
+   IN   TABNM       NVARCHAR (500),     --  Tab Updated Name
+   IN   DESCR       NVARCHAR (5000),    --  Updated Details/ Description
+   IN   SUBDT       DATE,               --  Browser Date/Record updated Date
+   IN   SUBTM       TIME,               --  Browser Time/Record updated Time
+   IN   TABAR       NVARCHAR (500),     --  Tab Updated Name - Arabic
+   IN   DESAR       NVARCHAR (5000),    --  Updated Details/ Description - Arabic
+   IN   MOCPK       INTEGER,             --  moc primary key
+   IN   NOTES       NVARCHAR(5000),     --  Notes
+   IN   HZLID       INTEGER,            --  Hazard Library Id
+   IN   PRTID       INTEGER,             --  PTW case id 
+   OUT OSMRID      INTEGER              --  Newly created Summary  Id
+)
+   LANGUAGE SQLSCRIPT
+   SQL SECURITY INVOKER
+   --DEFAULT SCHEMA <default_schema_name>
+   --READS SQL DATA 
+   AS
+BEGIN
+   /*************************************
+       Write your procedure logic
+   *************************************/
+
+   --Declare Variable for Further Uses
+      DECLARE COLUMN_ID INTEGER;
+      DECLARE QU NVARCHAR(150);
+      DECLARE SEQ NVARCHAR(100);
+      
+      -- Insert Data Into The Summary Table 
+      INSERT INTO RSM_T_EVNSM(
+          HARID, OPRID, JSAID, PKBSCID, DOCID, TABNM, DESCR, SUBDT, SUBTM, NOTES, ISDEL, TABAR, DESAR, HZLID, MOCPK, PRTID,
+          CRTBY, CRTDT, CRTTM )
+      VALUES (
+          :HARID, :OPRID, :JSAID, :PKBSCID, :DOCID, :TABNM, :DESCR, :SUBDT, :SUBTM, :NOTES,'0', :TABAR, :DESAR, :HZLID, :MOCPK, :PRTID,
+          SESSION_CONTEXT('APPLICATIONUSER'), CURRENT_DATE, CURRENT_TIME);
+      
+      -- Return Sequence id 
+      SELECT '"_SYS_SEQUENCE_'|| COLUMN_ID||'_#0_#"' INTO SEQ FROM TABLE_COLUMNS WHERE (TABLE_NAME='RSM_T_EVNSM') AND COLUMN_NAME='SMRID';
+      QU :='select '||SEQ||'.CURRVAL from DUMMY';
+      EXECUTE IMMEDIATE QU INTO OSMRID;
+END

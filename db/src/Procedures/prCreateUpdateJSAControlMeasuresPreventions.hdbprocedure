@@ -1,0 +1,25 @@
+PROCEDURE prCreateUpdateJSAControlMeasuresPreventions( 
+    IN JPTID   INTEGER,-- 'Primary ID',
+    IN  JSAID INTEGER ,-- 'Forgine key',
+    IN  JSPID INTEGER ,-- 'Forgine key',
+    IN  PREMS NVARCHAR(250)  -- 'Current and planned prevention measures to reduce likelihood'
+)
+   LANGUAGE SQLSCRIPT
+   SQL SECURITY INVOKER
+   --DEFAULT SCHEMA <default_schema_name>
+   --READS SQL DATA 
+   AS
+BEGIN
+   /*************************************
+       Write your procedure logic
+   *************************************/
+   IF :JPTID = 0 THEN
+        INSERT INTO RSM_T_JSAPT (JSAID,JSPID,PREMS,CRTBY,CRTDT,CRTTM,ISDEL)
+        VALUES(:JSAID,:JSPID,:PREMS,SESSION_CONTEXT('APPLICATIONUSER'),CURRENT_DATE,CURRENT_TIME,0);
+    
+    ELSE 
+        UPDATE RSM_T_JSAPT SET JSAID =:JSAID,JSPID =:JSPID, PREMS =:PREMS,CHNBY = SESSION_CONTEXT('APPLICATIONUSER'),
+        CHNDT = CURRENT_DATE,CHNTM = CURRENT_TIME WHERE JPTID=:JPTID;
+
+    END IF;
+END

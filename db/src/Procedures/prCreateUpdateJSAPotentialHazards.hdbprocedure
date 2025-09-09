@@ -1,0 +1,35 @@
+PROCEDURE prCreateUpdateJSAPotentialHazards( 
+    IN JPZID   INTEGER ,-- 'Primary ID',
+    IN  JSAID INTEGER ,-- 'Forgine key',
+    IN  JSPID INTEGER ,-- 'Forgine key',
+    IN  POHZD NVARCHAR(100) ,-- 'Potential Hazards'
+    OUT OJPZID   INTEGER
+)
+   LANGUAGE SQLSCRIPT
+   SQL SECURITY INVOKER
+   --DEFAULT SCHEMA <default_schema_name>
+   --READS SQL DATA 
+   AS
+BEGIN
+   /*************************************
+       Write your procedure logic
+   *************************************/
+    DECLARE COLUMN_ID INTEGER;
+    DECLARE SEQNO NVARCHAR(150);
+    DECLARE SEQ NVARCHAR(100);
+
+    IF :JPZID = 0 THEN
+        INSERT INTO RSM_T_JSAPZ (JSAID,JSPID,POHZD,CRTBY,CRTDT,CRTTM,ISDEL)
+        VALUES(:JSAID,:JSPID,:POHZD,SESSION_CONTEXT('APPLICATIONUSER'),CURRENT_DATE,CURRENT_TIME,0);
+        
+         /*  Sequence Number  */ 
+         SELECT '"_SYS_SEQUENCE_'|| COLUMN_ID||'_#0_#"' INTO SEQ FROM TABLE_COLUMNS WHERE (TABLE_NAME='RSM_T_JSAPZ') AND COLUMN_NAME='JPZID';
+          SEQNO :='select '||SEQ||'.CURRVAL from DUMMY';
+          EXECUTE IMMEDIATE SEQNO INTO OJPZID;
+   ELSE 
+        UPDATE RSM_T_JSAPZ SET JSAID =:JSAID,JSPID =:JSPID, POHZD =:POHZD,CHNBY = SESSION_CONTEXT('APPLICATIONUSER'),
+        CHNDT = CURRENT_DATE,CHNTM = CURRENT_TIME WHERE JPZID=:JPZID;
+   
+    OJPZID =:JPZID;
+   END IF;
+END

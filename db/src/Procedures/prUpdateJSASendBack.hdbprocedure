@@ -1,0 +1,19 @@
+PROCEDURE prUpdateJSASendBack( 
+    IN  JSAID   INTEGER,        -- unique Key
+    IN  SENTO   NVARCHAR(30),    -- Send Back to ID
+    IN  SENOT   NVARCHAR(5000) -- 'Send Back Notes'
+)
+   LANGUAGE SQLSCRIPT
+   SQL SECURITY INVOKER
+   --DEFAULT SCHEMA <default_schema_name>
+   --READS SQL DATA 
+   AS
+BEGIN
+   /*************************************
+       Write your procedure logic
+   *************************************/
+    -- Query to Update Send Back
+    UPDATE RSM_T_JSADT
+    SET SENTO = SESSION_CONTEXT('APPLICATIONUSER'),SDBCK=0,STATS=142,ISCOM = 1,SENOT =:SENOT
+    WHERE JSAID =:JSAID AND ISDEL = '0' AND ISAVE = 0;
+END

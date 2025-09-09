@@ -1,0 +1,49 @@
+PROCEDURE prUpdateJSACompleteReview( 
+   IN  JSAID   INTEGER,        -- unique Key 
+   IN  ISCOM   INTEGER,        -- IS Complete Review
+   IN  SUBDT   DATE,           -- Browser Date
+   IN  SUBTM   TIME,            -- Browser Time
+   IN  TMFLG   NVARCHAR(50)
+)
+   LANGUAGE SQLSCRIPT
+   SQL SECURITY INVOKER
+   --DEFAULT SCHEMA <default_schema_name>
+   --READS SQL DATA 
+   AS
+BEGIN
+   /*************************************
+       Write your procedure logic
+   *************************************/
+   DECLARE OCMJSA NVARCHAR(5); -- IS JSA COMBINED?
+   DECLARE OISCOM  INTEGER;
+   DECLARE OEXTFG  INTEGER;
+   SELECT CMJSA,ISCOM,EXTFG INTO OCMJSA,OISCOM,OEXTFG FROM RSM_T_JSADT WHERE JSAID =:JSAID AND ISDEL = '0';
+
+   IF :TMFLG = 'AD' THEN
+        -- Update Review Complete status
+        UPDATE  RSM_T_JSADT
+        SET ISCOM =:ISCOM,REVBY=SESSION_CONTEXT('APPLICATIONUSER'),REVDT=:SUBDT,REVTM=:SUBTM,SDBCK=0,TRFLG = 'AD'
+        WHERE JSAID =:JSAID AND ISDEL = '0';
+    
+    ELSEIF :TMFLG = 'EXT' THEN
+        -- Update Review Complete status FOR EXTERNAL
+        UPDATE  RSM_T_JSADT
+        SET EXTFG =:ISCOM,ERVBY=SESSION_CONTEXT('APPLICATIONUSER'),ERVDT=:SUBDT,ERVTM=:SUBTM,TRFLG = 'EXT'
+        WHERE JSAID =:JSAID AND ISDEL = '0';
+    END IF;
+    
+    IF OCMJSA = '0' THEN
+        IF :ISCOM = 0 AND OEXTFG = 0 AND :TMFLG = 'AD' THEN
+            UPDATE RSM_T_JSADT SET STATS =394
+            WHERE JSAID =:JSAID AND ISDEL = '0';
+        ELSEIF :ISCOM = 0 AND :TMFLG = 'EXT' AND OISCOM = 0 THEN 
+            UPDATE RSM_T_JSADT SET STATS =394
+            WHERE JSAID =:JSAID AND ISDEL = '0';
+        END IF;
+    END IF;
+    
+    IF OCMJSA = '1' AND :TMFLG = 'AD' AND :ISCOM = 0  THEN
+        UPDATE RSM_T_JSADT SET STATS =394
+        WHERE JSAID =:JSAID AND ISDEL = '0';
+    END IF;
+END

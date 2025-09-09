@@ -1,0 +1,41 @@
+PROCEDURE prCreateUpdateJSATaskSteps( 
+    IN  JSPID   INTEGER,          -- unique id
+    IN  JSAID	 INTEGER,		  -- Foreign Key
+    IN  DESTP	 NVARCHAR(200),	  -- Description of Task Steps (work sequence)
+    IN  POHAZ	 NVARCHAR(100),	  -- Potential Hazards
+    IN  STEPS  INTEGER, -- 'STEPS '
+    OUT OJSPID  BIGINT
+)
+   LANGUAGE SQLSCRIPT
+   SQL SECURITY INVOKER
+   --DEFAULT SCHEMA <default_schema_name>
+   --READS SQL DATA 
+   AS
+BEGIN
+   /*************************************
+       Write your procedure logic
+   *************************************/
+    DECLARE COLUMN_ID INTEGER;
+    DECLARE SEQNO NVARCHAR(150);
+    DECLARE SEQ NVARCHAR(100);
+    IF :JSPID = 0 THEN
+
+        INSERT INTO RSM_T_JSAST
+                (JSAID,DESTP,POHAZ,ISDEL,CRTBY,CRTDT,CRTTM,STEPS)
+        VALUES
+                (:JSAID,:DESTP,:POHAZ,'0',SESSION_CONTEXT('APPLICATIONUSER'),CURRENT_DATE,CURRENT_TIME,:STEPS);
+             
+        /*  Sequence Number  */ 
+         SELECT '"_SYS_SEQUENCE_'|| COLUMN_ID||'_#0_#"' INTO SEQ FROM TABLE_COLUMNS WHERE TABLE_NAME='RSM_T_JSAST' AND COLUMN_NAME='JSPID';
+          SEQNO :='select '||SEQ||'.CURRVAL from DUMMY';
+          EXECUTE IMMEDIATE SEQNO INTO OJSPID;
+   ELSE
+   
+       UPDATE RSM_T_JSAST
+       SET DESTP =:DESTP,POHAZ =:POHAZ,CHNBY = SESSION_CONTEXT('APPLICATIONUSER'),CHNDT = CURRENT_DATE,CHNTM = CURRENT_TIME
+       WHERE JSPID =:JSPID AND JSAID =:JSAID AND ISDEL = '0';
+   
+     OJSPID =:JSPID;
+   
+   END IF;
+END

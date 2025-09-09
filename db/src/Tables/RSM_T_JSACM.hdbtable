@@ -1,0 +1,20 @@
+COLUMN TABLE "RSM_T_JSACM" (
+    "JCMID" INTEGER  GENERATED ALWAYS AS IDENTITY (start with 1 increment by 1) COMMENT '(unique id)', 
+    "JSAID" INTEGER  COMMENT 'Foreign Key', 
+    "JROLE" NVARCHAR(50) COMMENT 'Role', 
+    "EMPNM" NVARCHAR(150) COMMENT 'Name', 
+    "POSIT" NVARCHAR(100) COMMENT 'Position',
+    "COMPY" NVARCHAR(100) COMMENT 'Company', 
+    "ESIGN" CLOB COMMENT 'Signature',
+    "ISDEL" NVARCHAR(1) COMMENT 'Is deleted', 
+    "CRTBY" NVARCHAR(30) COMMENT 'Created by',
+    "CRTDT" DATE  COMMENT 'Created date', 
+    "CRTTM" TIME  COMMENT 'Created time',
+    "CHNBY" NVARCHAR(30) COMMENT 'Changed By',
+    "CHNDT" DATE  COMMENT 'Changed Date', 
+    "CHNTM" TIME  COMMENT 'Changed Time', 
+    "EMPID" NVARCHAR(30) COMMENT 'Employee ID', 
+    "AUTBY" INTEGER COMMENT 'Authorized By', 
+    "EMAIL" NVARCHAR(250) COMMENT 'External user Email', 
+    PRIMARY KEY ("JCMID") 
+)

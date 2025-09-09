@@ -1,0 +1,36 @@
+PROCEDURE prCreateUpdateJSACombine( 
+    IN JCMID      INTEGER,            -- unique id
+    IN JSAID	  INTEGER,	    	-- Foreign Key
+    IN JROLE	  NVARCHAR(50),     -- Role
+    IN EMPID      NVARCHAR(30),     -- Employee ID   
+    IN EMPNM	  NVARCHAR(150),	-- Employee Name
+    IN POSIT	  NVARCHAR(100),	-- Position
+    IN COMPY	  NVARCHAR(100),	-- Company
+    IN ESIGN	  CLOB,      	    -- Signature
+    IN AUTBY      INTEGER,          -- 'Authorized By'
+    IN EMAIL      NVARCHAR(250)     -- 'External user Email'
+)
+   LANGUAGE SQLSCRIPT
+   SQL SECURITY INVOKER
+   --DEFAULT SCHEMA <default_schema_name>
+   --READS SQL DATA 
+   AS
+BEGIN
+   /*************************************
+       Write your procedure logic
+   *************************************/
+   IF :JCMID = 0 THEN
+   
+    INSERT INTO RSM_T_JSACM
+             (JSAID,JROLE,EMPID,EMPNM,POSIT,COMPY,ESIGN,ISDEL,CRTBY,CRTDT,CRTTM,AUTBY,EMAIL)
+      VALUES
+             (:JSAID,:JROLE,:EMPID,:EMPNM,:POSIT,:COMPY,:ESIGN,'0',SESSION_CONTEXT('APPLICATIONUSER'),CURRENT_DATE,CURRENT_TIME,:AUTBY,:EMAIL);
+   ELSE
+   
+   UPDATE RSM_T_JSACM
+   SET JROLE =:JROLE,EMPID=:EMPID,EMPNM =:EMPNM,POSIT =:POSIT,COMPY =COMPY,ESIGN =:ESIGN,
+   CHNBY = SESSION_CONTEXT('APPLICATIONUSER'),CHNDT = CURRENT_DATE,CHNTM = CURRENT_TIME,AUTBY=:AUTBY,EMAIL=:EMAIL
+   WHERE JCMID =:JCMID AND JSAID =:JSAID AND ISDEL = '0';
+    
+   END IF;
+END

@@ -1,0 +1,15 @@
+COLUMN TABLE "RSM_T_JSAMT"(
+    "JMTID" INTEGER  GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1) COMMENT 'Primary ID', 
+    "ISDEL" NVARCHAR(1) COMMENT 'Is delete', 
+    "CRTBY" NVARCHAR(50) COMMENT 'Create by', 
+    "CRTDT" DATE  COMMENT 'Created by date', 
+    "CRTTM" TIME  COMMENT 'Created by time', 
+    "CHNBY" NVARCHAR(50) COMMENT 'Changed by', 
+    "CHNDT" DATE  COMMENT 'Changed by date', 
+    "CHNTM" TIME  COMMENT 'Changed by time', 
+    "JSAID" INTEGER  COMMENT 'Forgine key', 
+    "JSPID" INTEGER  COMMENT 'Forgine key', 
+    "JPZID" INTEGER  COMMENT 'Forgine key', 
+    "MITMS" NVARCHAR(250) COMMENT 'Current and planned mitigation measures to reduce severity',
+    PRIMARY KEY ("JMTID") 
+)

@@ -1,0 +1,19 @@
+PROCEDURE prCreateAuditLog( 
+    IN  ENTTY   NVARCHAR(100),     -- Entity
+    IN  FKYID   NVARCHAR(100),     -- Foreign key id
+    IN  SVNAM   NVARCHAR(100),     -- Service Name
+    IN  VIEW    NVARCHAR(50),      -- View
+    IN  PAYLD   CLOB               -- Payload
+)
+   LANGUAGE SQLSCRIPT
+   SQL SECURITY INVOKER
+   --DEFAULT SCHEMA <default_schema_name>
+   --READS SQL DATA 
+   AS
+BEGIN
+   /*************************************
+       Write your procedure logic
+   *************************************/
+   INSERT INTO RSM_T_ADLOG(ENTTY,FKYID,SVNAM,VIEW,PAYLD,ISDEL,CRTBY,CRTDT,CRTTM)
+    VALUES(ENTTY,FKYID,SVNAM,VIEW,PAYLD,'0',SESSION_CONTEXT('APPLICATIONUSER'),CURRENT_DATE,CURRENT_TIME); 
+END
